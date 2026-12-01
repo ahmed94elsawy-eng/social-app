@@ -1,10 +1,15 @@
 import { NextFunction, Request, Response } from "express";
 import authService, { AuthService } from "../service/auth.service";
 import { setCookies } from "../utils";
+import { inject, injectable } from "tsyringe";
+import { TOKENS } from "../../../lib/di/tokens.js";
+import { success } from "zod";
 
-class AuthController {
-    private authService: AuthService = authService;
-
+@injectable()
+export class AuthController {
+    // private authService: AuthService = authService;
+    constructor(@inject(TOKENS.AuthService) private readonly authService: AuthService) {
+    }
     register = async (req: Request, res: Response, next: NextFunction) => {
         try {
             const user = await this.authService.register(req.body);
@@ -25,13 +30,15 @@ class AuthController {
 
     login = async (req: Request, res: Response, next: NextFunction) => {
         try {
-            const tokens = await this.authService.login(req.body);
-            setCookies(res, tokens.accessToken, tokens.refreshToken);
-            res.status(200).json({ message: 'Logged in successfully', success: true, data: tokens });
+            const {email, password, fcmToken} = req.body;
+            const {accessToken, refreshToken} = await this.authService.login({email, password, fcmToken})
+            setCookies(res, accessToken, refreshToken);
+            res.json({message: 'User logged in successflly', success: true})
+
         } catch (error) {
             next(error);
         }
     };
 }
 
-export default new AuthController();
+// export default new AuthController();

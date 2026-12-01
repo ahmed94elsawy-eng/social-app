@@ -1,9 +1,14 @@
-import postRepository from "../repository/post.repository";
+import { inject, injectable } from "tsyringe";
+import { PostRepository } from "../repository/post.repository";
 import { CreatePostDto, UpdatePostDto } from "../dto/post.dto";
 import { NotPostOwner, PostNotFound } from "../error";
+import { TOKENS } from "../../../lib/di/tokens";
 
+@injectable()
 export class PostService {
-    private readonly postRepository = postRepository;
+    constructor(
+        @inject(TOKENS.PostRepository) private readonly postRepository: PostRepository
+    ) {}
 
     async createPost(userId: string, dto: CreatePostDto) {
         return this.postRepository.create({
@@ -51,5 +56,3 @@ export class PostService {
         return this.postRepository.update({ _id: postId }, { isDeleted: true }, { new: true });
     }
 }
-
-export default new PostService();

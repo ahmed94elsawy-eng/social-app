@@ -1,12 +1,17 @@
-import commentRepository from "../repository/comment.repository";
-import postRepository from "../../post/repository/post.repository";
+import { inject, injectable } from "tsyringe";
+import { CommentRepository } from "../repository/comment.repository";
+import { PostRepository } from "../../post/repository/post.repository";
 import { CreateCommentDto, UpdateCommentDto } from "../dto/comment.dto";
 import { PostNotFound } from "../../post/error";
 import { CommentNotFound, NotCommentOrPostOwner, NotCommentOwner } from "../error";
+import { TOKENS } from "../../../lib/di/tokens";
 
+@injectable()
 export class CommentService {
-    private readonly commentRepository = commentRepository;
-    private readonly postRepository = postRepository;
+    constructor(
+        @inject(TOKENS.CommentRepository) private readonly commentRepository: CommentRepository,
+        @inject(TOKENS.PostRepository) private readonly postRepository: PostRepository
+    ) {}
 
     async createComment(postId: string, userId: string, dto: CreateCommentDto) {
         const post = await this.postRepository.findActiveById(postId);
@@ -58,5 +63,3 @@ export class CommentService {
         return this.commentRepository.update({ _id: commentId }, { isDeleted: true }, { new: true });
     }
 }
-
-export default new CommentService();

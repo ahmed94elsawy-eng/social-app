@@ -1,5 +1,5 @@
 import {IUser} from "../../user/interface/user.interface";
-import userRepository from "../../user/repository/user.repository";
+import userRepository, { UserRepository } from "../../user/repository/user.repository";
 import {UserAlreadyExists, UserNotExist, UserNotVerified} from "../../user/error";
 import {cacheProvider} from "../../../lib/cache/init";
 import {ExpiredOtp, InvalidOtp, InvalidPassword} from "../error";
@@ -16,16 +16,30 @@ import {
 import {generateOTP} from "../../../lib/utils/otp";
 import {toMs, toSeconds} from "../../../pkg/utils/time";
 import {INotificationProvider} from "../../../pkg/notification/notification.interface";
-import {mailjetProvider} from "../../../lib/notification/init";
+// import {mailjetProvider} from "../../../lib/notification/init";
 import {AppError} from "../../../lib/error/error";
 import {Provider} from "../../user/enum/user.enum";
 import {IUserPayload} from "../../../lib/interface/userPayload.interface";
+import { inject, injectable } from "tsyringe";
+import { TOKENS } from "../../../lib/di/tokens";
+import { FirebaseProvider } from "../../../pkg/notification/firebase";
+// import { LoginDto } from "../dto/auth.dto";
+@injectable()
 
 export class AuthService {
-    private readonly userRepository = userRepository;
-    private readonly mailProvider: INotificationProvider = mailjetProvider;
+    // private readonly userRepository = userRepository;
+    // private readonly mailProvider: INotificationProvider = mailjetProvider;
 
-    async baseFunction(email: string, code: string, factory: (user: IUser) => Promise<void>) {
+
+    constructor( @inject(TOKENS.UserRepository) private readonly userRepository: UserRepository,
+                @inject(TOKENS.NodeMailerProvider) private readonly mailProvider: INotificationProvider,
+                @inject(TOKENS.FirebaseProvider) private readonly firebaseProvider: FirebaseProvider       
+            ){
+                
+                }
+    
+    
+                async baseFunction(email: string, code: string, factory: (user: IUser) => Promise<void>) {
         // 1. check user existence
         const user = await this.userRepository.findByEmail(email);// {} | null
         // 1.1 handle user not found
@@ -115,7 +129,13 @@ export class AuthService {
         const match = await comparePassword(loginDto.password, user.password);
         if (!match) throw InvalidPassword;
 
-
+        //save fcm to a user
+     if (loginDto.fcmToken) {
+         await this.userRepository.update(
+        { _id: user._id },
+        { $addToSet: { FCMTokens: loginDto.fcmToken } } as any
+      );
+}
         // 3. generate token.
         const jti = crypto.randomUUID()
         const accessToken = generateAccessToken({sub: user.id, name: user.userName});
@@ -181,7 +201,12 @@ export class AuthService {
 
         await cacheProvider.del(`refreshToken:${tokenId}`);
         await cacheProvider.set(`refreshToken:${jti}`, jti, toSeconds(7, 'days'));
+        const user = await this.userRepository.getOne({ _id: payload.sub }) as IUser | null;
+        const fcmToken = user?.FCMTokens?.[user.FCMTokens.length - 1];
 
+        if (fcmToken) {
+            await this.firebaseProvider.send(fcmToken, 'social-app', 'welcome back');
+        }
         return {
             accessToken,
             refreshToken
@@ -190,4 +215,3 @@ export class AuthService {
 }
 
 // singleton
-export default new AuthService();

@@ -1,8 +1,10 @@
 import { IPost } from "../interface/post.interface";
 import { Post } from "../model/post.model";
 import { AbstractRepository } from "../../../lib/db/abstract.repository";
+import { injectable } from "tsyringe";
 
-class PostRepository extends AbstractRepository<IPost> {
+@injectable()
+export class PostRepository extends AbstractRepository<IPost> {
     constructor() {
         super(Post);
     }

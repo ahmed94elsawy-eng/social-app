@@ -1,9 +1,14 @@
 import { NextFunction, Request, Response } from "express";
-import postService, { PostService } from "../service/post.service";
+import { inject, injectable } from "tsyringe";
+import { PostService } from "../service/post.service";
 import { IUserPayload } from "../../../lib/interface/userPayload.interface";
+import { TOKENS } from "../../../lib/di/tokens";
 
-class PostController {
-    private readonly postService: PostService = postService;
+@injectable()
+export class PostController {
+    constructor(
+        @inject(TOKENS.PostService) private readonly postService: PostService
+    ) {}
 
     private getUserId(req: Request): string {
         const user = req.user as IUserPayload | undefined;
@@ -67,5 +72,3 @@ class PostController {
         }
     };
 }
-
-export default new PostController();

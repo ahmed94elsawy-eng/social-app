@@ -43,4 +43,20 @@ export class RedisCacheProvider implements ICacheProvider{
     async ttl(key: string) {
         return this.client.ttl(key);
     }
+
+    sAdd(key: string, value: string): Promise<number>{
+        return this.client.sadd(key, value)
+    }
+
+    sIsMember(key: string, value: string): Promise<number>{
+        return this.client.sismember(key, value)
+    }
+
+    sMembers(key: string): Promise<string[]>{
+        return this.client.smembers(key)
+    }
+
+    sRem(key: string, value: string): Promise<number>{
+        return this.client.srem(key, value)
+    }
 }

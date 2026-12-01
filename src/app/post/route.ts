@@ -1,6 +1,10 @@
 import { Router } from "express";
-import postController from "./controller/post.controller";
+import container from "../../lib/di/container";
+import { PostController } from "./controller/post.controller";
+import { TOKENS } from "../../lib/di/tokens";
 import { authGuard } from "../../lib/auth/authGard";
+
+const postController = container.resolve<PostController>(TOKENS.PostController);
 
 export const postRouter = Router();
 

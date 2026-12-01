@@ -8,8 +8,12 @@ const schema = z.object({
     MONGODB_URL: z.string(),
 
     JWT_SECRET: z.string(),
+    SMTP_HOST: z.string().default(''),
+    SMTP_PORT: z.string().default('587'),
+    SMTP_SECURE: z.string().default('false'),
     SMTP_PASSWORD: z.string(),
     SMTP_USER: z.string().trim().toLowerCase(),
+    SMTP_FROM_EMAIL: z.string().default(''),
 
     GOOGLE_WEB_CLIENT_ID: z.string(),
     GOOGLE_IOS_CLIENT_ID: z.string(),
@@ -51,8 +55,12 @@ export const env = {
         androidClientId: parsed.GOOGLE_ANDROID_CLIENT_ID,
     },
     nodemailer: {
+        host: process.env.SMTP_HOST || "",
+        port: Number(process.env.SMTP_PORT || 587),
+        secure: process.env.SMTP_SECURE === "true",
         user: parsed.SMTP_USER,
-        password: parsed.SMTP_PASSWORD
+        pass: parsed.SMTP_PASSWORD,
+        fromEmail: process.env.SMTP_FROM_EMAIL || ""
     },
     pyments: {},
 

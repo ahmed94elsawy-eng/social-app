@@ -19,6 +19,7 @@ const schema = new Schema<IUser>({
     isVerified: {type: Boolean, default: false},
     isDeleted: {type: Boolean, default: false},
     profilePicturePath: {type: String},
+    FCMTokens: [String]
 
 }, {
     timestamps: true,

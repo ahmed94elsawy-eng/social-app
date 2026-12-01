@@ -1,3 +1,4 @@
+import "reflect-metadata";
 import {createApp} from "./app";
 import http from "node:http";
 import * as mongoose from "mongoose";

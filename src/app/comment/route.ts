@@ -1,6 +1,10 @@
 import { Router } from "express";
-import commentController from "./controller/comment.controller";
+import container from "../../lib/di/container";
+import { CommentController } from "./controller/comment.controller";
+import { TOKENS } from "../../lib/di/tokens";
 import { authGuard } from "../../lib/auth/authGard";
+
+const commentController = container.resolve<CommentController>(TOKENS.CommentController);
 
 export const commentRouter = Router();
 

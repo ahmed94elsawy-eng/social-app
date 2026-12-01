@@ -1,9 +1,14 @@
 import { NextFunction, Request, Response } from "express";
-import commentService, { CommentService } from "../service/comment.service";
+import { inject, injectable } from "tsyringe";
+import { CommentService } from "../service/comment.service";
 import { IUserPayload } from "../../../lib/interface/userPayload.interface";
+import { TOKENS } from "../../../lib/di/tokens";
 
-class CommentController {
-    private readonly commentService: CommentService = commentService;
+@injectable()
+export class CommentController {
+    constructor(
+        @inject(TOKENS.CommentService) private readonly commentService: CommentService
+    ) {}
 
     private getUserId(req: Request): string {
         const user = req.user as IUserPayload | undefined;
@@ -68,5 +73,3 @@ class CommentController {
         }
     };
 }
-
-export default new CommentController();
